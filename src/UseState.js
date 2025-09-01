@@ -3,61 +3,65 @@ import React from "react";
 const SECURITY_CODE='paradigma';
 
 function UseState({name}){
-    const[value,setValue]=React.useState('');
-    const [error,setError]=React.useState(false);
-    const[loading,setLoading]=React.useState(false);
-    console.log(value)
+
+    const[state,setState]=React.useState({
+        value   :'',
+        error   :false,
+        loading :false
+    })
+    const [value,setValue]  =React.useState('');
+    const [error,setError]  =React.useState(false);
+    const [loading,setLoading]=React.useState(false);
+    
+    console.log(state.value)
     
     React.useEffect(()=>{
         console.log('start effect');
-        // setError(false);
 
-        if(!!loading){
+        if(!!state.loading){
         setTimeout(()=>{
             console.log('making validation')
             
-            if(value===SECURITY_CODE){
-                setLoading(false);
-                setError(false);
+            if(state.value===SECURITY_CODE){
+                setState({
+                    loading:false,
+                })
             }else{ 
-                setError(true);
-                setLoading(false);
+                setState({
+                    loading:false,
+                    error:true
+                })
             }
-            
             console.log('ending validation')
-
         },3000)
         }
         console.log('ending Effect');
-    },[loading])
+    },[state.loading])
 
     return (
           <div>
             <h2>delete {name}</h2>
             <p>plese, write security code</p>
-            {(error&& !loading) && (
+            {(state.error&& !state.loading) && (
                 <p>Error: wrong code</p>
             )} 
-            {loading && (
+            {state.loading && (
                 <p>loading...</p>
             )}
 
             <input 
             placeholder="security code"
-            value={value}
+            value={state.value}
             onChange={(event)=>{
-                setValue(event.target.value)
-                // if(error){
-                //     console.log('here->error')
-                //     setError(false)
-                // }
+                setState({
+                    value:event.target.value
+                })
             }}
             />
             <button
             onClick={
                 ()=>{
-                    setLoading(true)
-                    // setError(false)
+                    setState({loading:true})
                 }
             }
             // onClick={()=>setError(prev=>!prev)}
@@ -66,5 +70,4 @@ function UseState({name}){
         </div>
     )
 }
-
 export {UseState};

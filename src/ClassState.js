@@ -1,14 +1,17 @@
 import React, { useEffect } from "react";
 
+const SECURITY_CODE='paradigma'
+
 class ClassState extends React.Component{
+
     constructor(props){
         super(props);
         this.state={
-            error:true,
+            value:'',
+            error:false,
             loading:false
         };
     }
-
     // UNSAFE_componentWillMount(){
     //     console.log('willMount')
     // }
@@ -21,10 +24,16 @@ class ClassState extends React.Component{
 
     componentDidUpdate(){
         console.log('didUpdating')
-         if(!!this.state.loading){
+
+        if(!!this.state.loading){
         setTimeout(()=>{
             console.log('making validation')
-            this.setState({loading:false})
+        
+            if(SECURITY_CODE===this.state.value){
+                this.setState({error:false,loading:false})
+            }else{
+                this.setState({error:true,loading:false});
+            }
             console.log('ending validation')
 
         },3000)
@@ -33,19 +42,24 @@ class ClassState extends React.Component{
     }
 
 render(){
+    const {error, loading, value} =this.state;
        return (
         <div>
             <h2>delete {this.props.name}</h2>
             <p>plese, write security code</p>
-            { this.state.error &&(
+            { (error && !loading) &&(
                 <p>Error: wrong code</p>
             )
             }
-            { this.state.loading &&(
+            { loading &&(
                 <p>loading...</p>
             )
             }
-            <input placeholder="security code"/>
+            <input placeholder="security code"
+             onChange={(event)=>{
+                this.setState({value:event.target.value})
+            }}
+            />
             <button 
                 // onClick={()=>this.setState(prevState=>({error:!prevState.error}))}
                 onClick={()=>this.setState(prevState=>({loading:true}))}
